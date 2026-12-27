@@ -1,0 +1,24 @@
+# Allow-list: everything is ignored unless named here, so personal files cannot slip in.
+/*
+!/.gitignore
+!/.claude/
+/.claude/*
+!/.claude/skills/
+
+!/AGENTS.md
+!/README.md
+!/PROGRESS.md
+!/학습_데이터_지침.md
+!/LICENSE-Apache-2.0.txt
+!/requirements.txt
+!/requirements-writer.txt
+!/revision.txt
+!/sha256.json
+!/*.cmd
+!/*.ps1
+!/*.py
+
+# These scripts contain transcriptions of private notes.
+/make_v2.py
+/add_rows.py
+/make_hw8.py
