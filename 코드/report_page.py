@@ -93,11 +93,19 @@ def glyph(c):
     return Box([((smooth(q) + off) * z, 1.) for q in T[c][n]], (hi[0] - lo[0]) * z)
 
 
+def ring(own, wide=0.):
+    """A circle as the hand draws it: never the same size, oval, slant, start and end. own: its random numbers."""
+    u, q = own.uniform, np.linspace(0, 1, 48)
+    t = u(-2.2, -1.2) - (2 * np.pi + u(-.25, .55)) * q           # counterclockwise; the end overlaps or stays a little open
+    r = 1 + .045 * np.sin(2 * t + u(0, 6)) + .025 * np.sin(3 * t + u(0, 6)) + u(-.09, .11) * q
+    x, y, a = (u(5.7, 6.9) + wide) * r * np.cos(t), u(6., 7.3) * r * np.sin(t), u(-.45, -.05)
+    return np.c_[x * np.cos(a) - y * np.sin(a) + 6.8 + u(-.5, .5), x * np.sin(a) + y * np.cos(a) - 3.8 + u(-.5, .5)]
+
+
 def circled(n):
-    d, t = row(str(n), gap=.6), np.linspace(-1.9, 4.6, 40) + rng.uniform(-.3, .3)
-    r = 6.6 + .35 * np.sin(2 * t + rng.uniform(0, 6)) + np.linspace(0, .5, 40)
+    d, own = row(str(n), gap=.6), random.Random(f'{rng.random()} {rng.random()}')
     z = .78 if n < 10 else .66
-    return Box([(np.c_[r * .97 * np.cos(t) + 6.8, r * np.sin(t) - 3.8], 1.)], 14.4).add(d, 6.8 - d.w * z / 2, -.1, z)
+    return Box([(ring(own, .8 * (n > 9)), 1.)], 14.4).add(d, 6.8 - d.w * z / 2, -.1, z)
 
 
 def row(*parts, gap=1.1):
