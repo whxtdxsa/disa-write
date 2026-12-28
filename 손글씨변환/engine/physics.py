@@ -1,5 +1,5 @@
 """물리: the whole manuscript in handwriting on new A4 pages. 초안.txt is the text that will be written."""
-import collections, importlib.util, re, shutil
+import collections, importlib.util, re, shutil, zlib
 from pathlib import Path
 import base
 import numpy as np
@@ -147,6 +147,9 @@ def common(phrases):
     return look
 
 
+CALM = .25      # how much the title and the name change from one document to the next
+
+
 class Report(H.Hand):
     def __init__(s, bank):
         super().__init__(bank, SCALE)
@@ -169,17 +172,17 @@ class Report(H.Hand):
         s.y += 72
 
     def own_title(s, word):
-        """As report_page.Doc.top: pieces of the user's own title, changed every time."""
+        """As report_page.Doc.top: pieces of the user's own title. Only slightly different every time (the user's wish)."""
         rng, k, cut = P.rng, P.W_ / 1440, s.cutter()
-        x, rise = 178 + rng.uniform(-6, 6), rng.uniform(-.012, .012)
+        x, rise = 178 + rng.uniform(-4, 4), rng.uniform(-.004, .004)
         for x0, x1, mid, gap in ((435, 457, 53, 0), (499, 533, 54, 17), (537, 565, 54, 1), (580, 664, 58, 11), (678, 704, 57, 9),
                                  (718, 767, 63, 12), (775, 812, 65, 3), (0, 0, 65, 16), (1018, 1032, 62, 14)):
-            x += gap * rng.uniform(.75, 1.3)
-            y = s.y + 13 + (mid - 59) * k * .4 + rise * (x - 300) + rng.uniform(-2.2, 2.2)
+            x += gap * rng.uniform(.93, 1.08)
+            y = s.y + 13 + (mid - 59) * k * .15 + rise * (x - 300) + rng.uniform(-.45, .45)
             if x1:
-                x = s.rewrite(cut(x0, x1, 22, 92), x, y)
+                x = s.rewrite(cut(x0, x1, 22, 92), x, y, 1., CALM)
             elif word == '예비레포트':
-                x = s.rewrite(P.Image.open(base.paths.WORDS / f'word_{rng.choice((13, 38, 39)):03d}.png').convert('L'), x, y, .47)
+                x = s.rewrite(P.Image.open(base.paths.WORDS / f'word_{rng.choice((13, 38, 39)):03d}.png').convert('L'), x, y, .47, CALM)
             else:
                 x = s.say(word, x, y, 1.05)
 
@@ -190,14 +193,14 @@ class Report(H.Hand):
 
     def own_name(s):
         rng, cut = P.rng, s.cutter()
-        x = 462 + rng.uniform(-4, 5)
+        x = 462 + rng.uniform(-3, 3)
         for d in H.remote.conf()['학번']:
-            g, z = P.glyph(d), .86 * rng.uniform(.95, 1.05)
-            s.ink(P.Box().add(g, 0, 0, z), x, s.y + 13 + rng.uniform(-1.2, 1.2))
-            x += g.w * z + rng.uniform(1.2, 2.) + (1.2 if d == '1' else 0)
-        x = 474 + rng.uniform(-4, 6)
+            g, z = P.glyph(d), .86 * rng.uniform(.98, 1.02)
+            s.ink(P.Box().add(g, 0, 0, z), x, s.y + 13 + rng.uniform(-.35, .35))
+            x += g.w * z + rng.uniform(1.45, 1.75) + (1.2 if d == '1' else 0)
+        x = 474 + rng.uniform(-3, 3)
         for x0, x1 in ((1146, 1178), (1192, 1217), (1226, 1256)):
-            x = s.rewrite(cut(x0, x1, 75, 130), x, s.y + 32 + rng.uniform(-1.8, 1.8)) + rng.uniform(3.5, 7.5)
+            x = s.rewrite(cut(x0, x1, 75, 130), x, s.y + 32 + rng.uniform(-.4, .4), 1., CALM) + rng.uniform(4.8, 6.2)
 
     def paragraph(s, ind, mark, text):
         if re.match(r'\d', mark):
@@ -224,6 +227,9 @@ class Report(H.Hand):
 def write(folder, bank, name):
     head, B = parse(folder)
     d = Report(bank)
+    seed = zlib.crc32(name.encode())                             # every document moves a little differently
+    P.rng.seed(seed)
+    P.nrng = np.random.default_rng(seed)
     own = figures(folder)                                        # figures drawn by code: PHRASES and draw(doc, number)
     d.heading(head)
     n = 0

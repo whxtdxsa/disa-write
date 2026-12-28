@@ -15,7 +15,8 @@ CAP = 10.2      # height of a digit in pt
 LINE = .62      # width of the pen in pt (real report .61-.72)
 # bottom and top above the baseline in digit heights
 low = {c: (0, .62) for c in 'mvrsnaeπσε'} | {'g': (-.55, .72), 'q': (-.5, .78), 'ρ': (-.42, .68), 'η': (-.4, .62), 'f': (-.3, .95), 'k': (0, 1.05), 'd': (0, 1.05), 'b': (0, 1.05),
-       '(': (-.25, 1.12), ')': (-.25, 1.12), '/': (-.2, 1.1), '×': (.1, .58), '(a)': (-.15, .85), 'Q': (-.05, 1.08), "'": (.8, 1.15)}
+       '(': (-.25, 1.12), ')': (-.25, 1.12), '/': (-.2, 1.1), '×': (.1, .58), '(a)': (-.15, .85), 'Q': (-.05, 1.08), "'": (.8, 1.15),
+       'μ': (-.45, .66), 'φ': (-.42, .9), 'ω': (0, .62), 'α': (0, .62), 'τ': (0, .68), 'β': (-.4, .95), '∫': (-.5, 1.45), '±': (.02, .85)}
 flat = {'=': (.36, .72), '-': (.36, .55), '~': (.36, .85), '+': (.36, .62)}
 CIRC = '①②③④⑤⑥⑦⑧⑨⑩'
 
@@ -240,14 +241,15 @@ class Doc:
             if x > W_ - 14: print('long line', round(x), line)
             s.y += c.PITCH + rng.uniform(-1.3, 1.3)
 
-    def rewrite(s, part, x, centre, zoom=1.):
-        """A cut-out of the user's own page written anew: other size, height, slant and slightly bent strokes. Returns the right end."""
+    def rewrite(s, part, x, centre, zoom=1., wild=1.):
+        """A cut-out of the user's own page written anew: other size, height, slant and slightly bent strokes. Returns the right end.
+        wild: how much it may differ from the original."""
         from scipy import ndimage
         im = part.resize((part.width * 3, part.height * 3), Image.BICUBIC)
         a = np.pad(255 - np.asarray(im, np.float32), 24)
         h, w = a.shape
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        slant, tilt = rng.uniform(-.10, .10), rng.uniform(-.035, .035)
+        slant, tilt = wild * rng.uniform(-.10, .10), wild * rng.uniform(-.035, .035)
         dy = 2.6 * pen.field(a.shape, 55, nrng) + tilt * (xx - w / 2)
         dx = 2.6 * pen.field(a.shape, 55, nrng) + slant * (yy - h / 2)
         a = ndimage.map_coordinates(a, [yy + dy, xx + dx], order=1)
@@ -257,7 +259,7 @@ class Doc:
         r, c = np.where(a > 100)
         a = a[r.min():r.max() + 1, c.min():c.max() + 1]
         k = W_ / 1440 / 3 * zoom
-        kx, ky = k * rng.uniform(.94, 1.08), k * rng.uniform(.93, 1.08)
+        kx, ky = k * (1 + wild * rng.uniform(-.06, .08)), k * (1 + wild * rng.uniform(-.07, .08))
         pic = Image.fromarray((255 - a.clip(0, 255)).astype(np.uint8))
         s.picture(pen.from_picture(pic, pic.width * kx, pic.height * ky, 0.), x, centre - pic.height * ky / 2)
         return x + pic.width * kx

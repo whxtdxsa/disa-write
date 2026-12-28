@@ -39,7 +39,9 @@ def plain(t):
 
 def room(t):
     """Width of a line; symbols stand wider than letters in a sentence."""
-    return units(plain(t)) + sum(.4 + .25 * units(re.sub(r'[_^<>]', '', p)) for p in re.findall(r'\{([^}]*)\}', t))
+    f = re.findall(r'\{([^}]*)\}', t)
+    zeros = sum(re.sub(r'[_^](<[^>]*>|.)', '', p).count('0') for p in f)     # a full-size 0 is 1.21 wide, not .78; a small one is right
+    return units(plain(t)) + sum(.4 + .25 * units(re.sub(r'[_^<>]', '', p)) for p in f) + .44 * zeros
 
 
 def wrap(text, width, u):
