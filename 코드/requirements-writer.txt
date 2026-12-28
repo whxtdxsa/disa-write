@@ -1,0 +1,4 @@
+-r requirements.txt
+pymupdf==2.3
+scipy==1.18.1; python_version >= '3.12'
+scipy==1.17.1; python_version < '3.12'

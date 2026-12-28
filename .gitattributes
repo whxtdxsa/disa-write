@@ -1,0 +1,6 @@
+* text=auto
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.slurm text eol=lf
+*.sh text eol=lf
+/코드/hooks/* text eol=lf

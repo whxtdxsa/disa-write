@@ -1,3 +1,0 @@
--r requirements.txt
-pymupdf==2.3
-scipy==1.18.1

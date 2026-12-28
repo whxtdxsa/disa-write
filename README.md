@@ -1,17 +1,34 @@
-# Disa Write • RTX 3050 Ti 4GB
+# 내 손글씨로 문서 쓰기
 
-Windows x64에서 NVIDIA 노트북 드라이버를 업데이트하고 전원 어댑터를 연결하세요. 설치 시 인터넷과 약 15GB 이상의 여유 공간을 권장합니다. 개인 필체가 들어 있으므로 비공개로 보관하세요.
+내 손글씨를 배운 모델로 문서를 손글씨 PDF로 만드는 개인 프로젝트입니다. Claude Code나 Codex에게 폴더와 파일을 알려주면 안내서(`AGENTS.md`)를 따라 작업합니다.
 
-1. ZIP 전체를 C:\ 아래에 풀고 C:\DisaWrite3050 폴더를 엽니다.
-2. 01_SETUP.cmd를 실행합니다. Python 3.11~3.13 x64를 찾지 못하면 python.org에서 서명을 확인한 3.12.10을 사용자 계정에 설치합니다. 가상환경 생성, 파일 검증, CUDA 12.6용 PyTorch 설치 및 GPU 역전파 검사를 진행합니다. 드라이버는 별도로 설치하세요. DLL 오류 시 Microsoft Visual C++ 2015–2022 x64 재배포 패키지를 확인하세요.
-3. PASS 후 02_TEST.cmd를 실행합니다. 짧은 행부터 긴 행까지 5회 업데이트하고 저장 파일을 다시 읽어 검증합니다. CUDA 메모리 오류가 나면 GPU 사용 앱을 닫고 04_LOW.cmd로 짧은 3행을 확인하세요.
-4. 5회 테스트가 통과하면 선택적으로 03_EPOCH.cmd로 196행을 한 번 학습합니다. 매번 기본 모델에서 새로 시작합니다.
+- **물리**: 원고 전체를 새 A4에 손글씨로 옮깁니다.
+- **화학**: 인쇄된 양식의 빈칸에만 손글씨로 답을 씁니다.
+- **추가학습**: 새로 쓴 필기를 줄로 나눠 데이터에 더하고, 이어서 학습한 뒤 이전 모델보다 나을 때만 바꿉니다.
 
-runs 하위 실행별 폴더에 metrics.jsonl과 adapter.safetensors를 저장합니다. peak_reserved_MiB는 PyTorch 예약량입니다. 드라이버 등 전체 VRAM 사용량은 더 클 수 있습니다. 배치 1, 디코더 BF16, 체크포인팅, Q/V LoRA rank 8, alpha 16, FP32 AdamW를 적용합니다. 인코더와 VAE는 CPU에 둡니다. PASS는 학습 동작과 저장 검증 결과입니다. 필체 품질은 별도 평가가 필요합니다. 어댑터는 test_lora.py 전용 형식이며 PEFT나 기존 생성기에 바로 로드할 수 없습니다.
+바탕은 공개 한글 손글씨 모델 [HERIUN/eruku_korean](https://huggingface.co/HERIUN/eruku_korean)이고, 여기에 작은 추가 학습 층(LoRA)을 붙였습니다.
 
-모델과 구성 파일 출처
-- https://huggingface.co/HERIUN/eruku_korean (Apache 2.0, pilot/model 및 revision.txt 참조)
-- https://huggingface.co/HERIUN/emuru_vae_korean
-- https://huggingface.co/google/byt5-small
-- https://huggingface.co/google-t5/t5-large
-- https://pytorch.org/get-started/previous-versions/
+## 이 저장소에 없는 것
+
+글씨 사진, 학습 데이터, 학습된 모델은 필체를 흉내 낼 수 있는 개인 자료라 올리지 않습니다. 그래서 **내려받기만 해서는 글씨가 만들어지지 않습니다.** 다른 사람의 필체로 쓰려면 데이터를 새로 모으고 학습해야 하며, 글씨 조각의 위치처럼 코드에 맞춰 둔 값도 고쳐야 합니다.
+
+## 폴더
+
+| 폴더 | 내용 | 저장소 |
+|---|---|---|
+| `손글씨변환/` | 문서를 손글씨 PDF로 | 프로그램만 |
+| `추가학습/` | 새 필기 더하기, 학습, 비교 | 프로그램만 |
+| `코드/` | 글씨 만들기, 채점, 그리기. 폴더 위치는 `paths.py` 한 곳에 | 있음 |
+| `모델/`, `데이터/`, `문서/`, `보관/` | 모델, 글씨, 기록, 원본 | 없음 |
+
+## 다른 컴퓨터에 설치 (Windows)
+
+1. 쓰던 컴퓨터에서 `python 코드/개인자료.py 묶기`로 `손글씨_개인자료.zip`을 만들어 USB 등으로 옮깁니다.
+2. Python 3.12를 설치하고 이 저장소를 내려받습니다.
+3. `powershell -ExecutionPolicy Bypass -File 설치.ps1 -Files 손글씨_개인자료.zip`
+   기본 모델(약 3GB)도 이때 받습니다.
+4. GPU 서버(Slurm)를 쓰려면 그 컴퓨터의 SSH 키를 서버에 등록하고 `손글씨변환/설정.json`의 키 위치를 고칩니다. 서버가 없으면 `--pc`로 CPU에서도 만들 수 있지만 훨씬 느립니다.
+
+## 라이선스
+
+기본 모델과 거기서 가져온 생성 방식은 Apache 2.0입니다(`LICENSE-Apache-2.0.txt`).

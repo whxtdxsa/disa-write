@@ -1,0 +1,2 @@
+#!/bin/sh
+PYTHONUTF8=1 exec .venv/Scripts/python.exe 코드/공개검사.py

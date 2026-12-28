@@ -1,24 +1,40 @@
-# Allow-list: everything is ignored unless named here, so personal files cannot slip in.
+# 허용한 것만 올린다. 여기 적지 않은 것(글씨, 모델, 설정, 문서, 보관)은 모두 빠진다.
 /*
 !/.gitignore
+!/.gitattributes
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/LICENSE-Apache-2.0.txt
+!/설치.ps1
+
 !/.claude/
 /.claude/*
 !/.claude/skills/
 
-!/AGENTS.md
-!/README.md
-!/PROGRESS.md
-!/학습_데이터_지침.md
-!/LICENSE-Apache-2.0.txt
-!/requirements.txt
-!/requirements-writer.txt
-!/revision.txt
-!/sha256.json
-!/*.cmd
-!/*.ps1
-!/*.py
+!/코드/
+/코드/*
+!/코드/*.py
+!/코드/requirements*.txt
+!/코드/기본모델.json
+!/코드/tools/
+/코드/tools/*
+!/코드/tools/*.py
+!/코드/hooks/
 
-# These scripts contain transcriptions of private notes.
-/make_v2.py
-/add_rows.py
-/make_hw8.py
+!/손글씨변환/
+/손글씨변환/*
+!/손글씨변환/AGENTS.md
+!/손글씨변환/CLAUDE.md
+!/손글씨변환/run.cmd
+!/손글씨변환/설정.견본.json
+!/손글씨변환/engine/
+
+!/추가학습/
+/추가학습/*
+!/추가학습/AGENTS.md
+!/추가학습/CLAUDE.md
+!/추가학습/run.cmd
+!/추가학습/engine/
+
+__pycache__/
