@@ -153,10 +153,22 @@ def wob(a, b, amp=.45, lw=1.):
     return a + (b - a) * t + normal * (d - d[0]), lw
 
 
+def bar(own, w):
+    """The line of a fraction as in the user's ballpoint report: one pull of the pen, a little slanted and bent, ends never alike.
+    Not after Samsung Notes, whose tool straightens lines. own: its random numbers."""
+    u = own.uniform
+    x0, x1 = u(-2.4, 1.4), w + u(-1.4, 3.)
+    L = x1 - x0
+    rise = np.clip(L * np.tan(np.radians(u(-2.5, 7.) if L < 28 else u(-4., 2.5))), -3., 3.)      # short ones mostly go up
+    q, bow, peak = np.linspace(0, 1, max(8, int(L / 3))), min(.025 * L, .9) * u(-1, 1), u(.35, .65)
+    bend = 1 - np.where(q < peak, (q - peak) / peak, (q - peak) / (1 - peak)) ** 2
+    return np.c_[x0 + L * q, -3.6 + u(-.35, .35) - rise * (q - .5) + bow * (bend - .5)]
+
+
 def frac(a, b, z=.88):
     a, b = (row(v) if isinstance(v, str) else v for v in (a, b))
     w = max(a.w, b.w) * z + 5
-    out = Box([wob((0, -3.6), (w, -3.6 + rng.uniform(-.8, .3)), .25)], w)
+    out = Box([(bar(random.Random(repr([rng.random() for _ in range(3)])), w), 1.)], w)
     out.add(a, (w - a.w * z) / 2, -6.4 - a.bottom * z, z)
     return out.add(b, (w - b.w * z) / 2, -.9 - b.top * z, z)
 
