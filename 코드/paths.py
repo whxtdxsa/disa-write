@@ -14,8 +14,12 @@ from pathlib import Path
 
 code = Path(__file__).resolve().parent
 top = code.parent
-HOME = (top / '모델').is_dir() and code.name == '코드'
+HOME = code.name == '코드'  # a fresh checkout has no private directories yet
 if HOME:
+    SETTINGS = top / '손글씨변환/설정.json'
+    PRIVATE_DIRS = tuple(top / name for name in (
+        '데이터', '문서', '모델/비교', '손글씨변환/저장고', '손글씨변환/입력',
+        '손글씨변환/작업', '손글씨변환/완성', '추가학습/새글씨', '추가학습/작업'))
     BASE, MODELS, TESTS, REAL = top / '모델/기본', top / '모델', top / '모델/비교', top / '모델/비교'
     HW8, PHYS, WORDS, GLYPHS, DOCS = top / '데이터/검증/hw8', top / '데이터/검증/phys', top / '데이터/단어', top / '데이터/획', top / '보관/실험/doc'
 else:
@@ -34,4 +38,4 @@ def train():
 def private(key):
     """Name, student number, server: only in 설정.json, which is never in git."""
     import json
-    return json.loads((top / '손글씨변환/설정.json').read_text(encoding='utf8'))[key]
+    return json.loads(SETTINGS.read_text(encoding='utf8'))[key]
