@@ -2,6 +2,8 @@
   python 코드/개인자료.py 묶기 [새폴더]
   python 코드/개인자료.py 풀기 손글씨_개인자료.zip
   python 코드/개인자료.py 확인
+  python 코드/개인자료.py 백업|목록|미리보기|복원 폴더
+  python 코드/개인자료.py 점검 [--서버]
 """
 import hashlib
 import json
@@ -66,7 +68,7 @@ def pack(folder):
     if any(folder == d or d in folder.parents for d in paths.PRIVATE_DIRS):
         sys.exit('백업 대상 밖의 폴더를 지정하세요.')
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / '손글씨_개인자료.zip'
+    target = folder / paths.BACKUP_ZIP
     if target.exists():
         sys.exit('같은 이름의 백업이 있습니다. 새 폴더를 지정하세요.')
     partial = target.with_suffix('.zip.part')
@@ -126,15 +128,27 @@ def unpack(path):
     check()
 
 
-if __name__ == '__main__':
+def main(args):
     if os.getenv('DISA_DATA'):
         sys.exit('이전 데이터 선택을 해제하고 실행하세요.')
-    args = sys.argv[1:]
     if args == ['확인']:
         check()
     elif args[:1] == ['묶기'] and len(args) <= 2:
         pack(args[1] if len(args) == 2 else paths.top)
     elif args[:1] == ['풀기'] and len(args) == 2:
         unpack(args[1])
+    elif args in (['점검'], ['점검','--서버']):
+        from 환경점검 import diagnose
+        diagnose(len(args) == 2)
+    elif len(args) == 2 and args[0] in ('백업', '목록', '미리보기', '복원'):
+        from 백업관리 import run
+        run(args[0], Path(args[1]).resolve())
     else:
         sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
+        sys.exit(f'작업 중단: {e}')

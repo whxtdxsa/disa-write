@@ -2,6 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File 설치.ps1 [-Files 손글씨_개인자료.zip]
 param([string]$Files = '')
 $ErrorActionPreference = 'Stop'
+if ($Files) { $Files = (Resolve-Path -LiteralPath $Files).Path }
 Set-Location -LiteralPath $PSScriptRoot
 $env:PYTHONUTF8 = '1'
 function Run([string]$exe, [string[]]$opts) {
@@ -22,8 +23,12 @@ $gpu = Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue
 $build = if ($gpu) { 'cu126' } else { 'cpu' }
 Run $venv @('-m', 'pip', 'install', '--timeout', '120', "torch==2.12.0+$build", "torchvision==0.27.0+$build", '--index-url', "https://download.pytorch.org/whl/$build")
 Run $venv @('-m', 'pip', 'install', '-r', '코드\requirements-writer.txt')
-if ($Files) { Run $venv @('코드\개인자료.py', '풀기', $Files) }
+if ($Files) {
+    $action = if (Test-Path -LiteralPath $Files -PathType Container) { '복원' } else { '풀기' }
+    Run $venv @('코드\개인자료.py', $action, $Files)
+}
 Run $venv @('코드\기본모델.py')
+if ($Files) { Run $venv @('코드\개인자료.py', '점검') }
 if (Test-Path -LiteralPath '.git') { git config core.hooksPath 코드/hooks }
 if (!(Test-Path -LiteralPath '손글씨변환\설정.json')) {
     Copy-Item '손글씨변환\설정.견본.json' '손글씨변환\설정.json'

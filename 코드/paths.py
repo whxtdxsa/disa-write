@@ -16,6 +16,9 @@ code = Path(__file__).resolve().parent
 top = code.parent
 HOME = code.name == '코드'  # a fresh checkout has no private directories yet
 if HOME:
+    BACKUP_STATE = top / '.개인자료버전.json'
+    BACKUP_ZIP = '손글씨_개인자료.zip'
+    SERVER_ENGINE = top / '손글씨변환/engine'
     SETTINGS = top / '손글씨변환/설정.json'
     PRIVATE_DIRS = tuple(top / name for name in (
         '데이터', '문서', '모델/비교', '손글씨변환/저장고', '손글씨변환/입력',
